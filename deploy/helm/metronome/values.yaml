@@ -1,0 +1,23 @@
+image:
+  repository: metronome
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+postgres:
+  host: postgres
+  port: "5432"
+  existingSecret: metronome-postgres
+  databaseKey: POSTGRES_DB
+  usernameKey: POSTGRES_USER
+  passwordKey: POSTGRES_PASSWORD
+redis:
+  host: redis
+  port: "6379"
+kafka:
+  bootstrapServers: kafka:19092
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi

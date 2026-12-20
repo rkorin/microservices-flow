@@ -1,0 +1,6 @@
+apiVersion: v2
+name: metronome
+description: Metronome schedule signal publisher
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

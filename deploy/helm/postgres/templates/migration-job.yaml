@@ -1,0 +1,63 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "postgres.fullname" . }}-migrate
+  labels:
+    {{- include "postgres.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        {{- include "postgres.selectorLabels" . | nindent 8 }}
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: migrate
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - psql
+            - -X
+            - --set=ON_ERROR_STOP=1
+            - --file=/migrations/migrate.sql
+          env:
+            - name: PGHOST
+              value: {{ include "postgres.fullname" . | quote }}
+            - name: PGPORT
+              value: "5432"
+            - name: PGDATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.auth.existingSecret }}
+                  key: {{ .Values.auth.databaseKey }}
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.auth.existingSecret }}
+                  key: {{ .Values.auth.usernameKey }}
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.auth.existingSecret }}
+                  key: {{ .Values.auth.passwordKey }}
+          volumeMounts:
+            - name: migrations
+              mountPath: /migrations
+              readOnly: true
+      volumes:
+        - name: migrations
+          configMap:
+            name: {{ include "postgres.fullname" . }}-migrations
+            items:
+              - key: migrate.sql
+                path: migrate.sql
+              - key: 0001_create_symbols.sql
+                path: migrations/0001_create_symbols.sql
+              - key: 0002_create_metronome_schedules.sql
+                path: migrations/0002_create_metronome_schedules.sql
+              - key: 0003_seed_initial_schedules.sql
+                path: migrations/0003_seed_initial_schedules.sql

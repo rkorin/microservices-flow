@@ -1,0 +1,14 @@
+image:
+  repository: apache/kafka
+  tag: "4.4.0"
+  pullPolicy: IfNotPresent
+
+clusterId: "4L6g3nShT-eMCtK--X86sw"
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 1Gi
+  limits:
+    cpu: "2"
+    memory: 2Gi

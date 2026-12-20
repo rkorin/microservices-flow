@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "postgres.fullname" . }}-migrations
+  labels:
+    {{- include "postgres.labels" . | nindent 4 }}
+data:
+  migrate.sql: |-
+{{ .Files.Get "files/migrate.sql" | nindent 4 }}
+  0001_create_symbols.sql: |-
+{{ .Files.Get "files/migrations/0001_create_symbols.sql" | nindent 4 }}
+  0002_create_metronome_schedules.sql: |-
+{{ .Files.Get "files/migrations/0002_create_metronome_schedules.sql" | nindent 4 }}
+  0003_seed_initial_schedules.sql: |-
+{{ .Files.Get "files/migrations/0003_seed_initial_schedules.sql" | nindent 4 }}
